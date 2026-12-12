@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Federated Learning for Smart Agriculture</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<style>
+:root{--dark:#12351f;--g:#2f7d32;--g2:#52b788;--tint:#e4efe1;--gold:#f2b134;--ink:#1c2b1f;--mute:#5d6d60;--bg:#f4f8f2}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+section{max-width:1040px;margin:0 auto;padding:56px 20px 8px}
+h2{font-size:1.7rem;margin:0 0 6px}.sub{color:var(--mute);margin:0 0 24px}
+.reveal{opacity:0;transform:translateY(28px);transition:all .7s ease}.reveal.in{opacity:1;transform:none}
+button{font:inherit;cursor:pointer;border:0;border-radius:999px;padding:12px 26px;color:#fff;background:linear-gradient(135deg,var(--g),var(--g2));box-shadow:0 6px 18px rgba(47,125,50,.35);transition:.25s}
+button:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(47,125,50,.45)}button:disabled{opacity:.6;cursor:wait;transform:none}
+.card{background:#fff;border-radius:18px;padding:22px;box-shadow:0 4px 18px rgba(18,53,31,.08)}
+/* hero */
+.hero{position:relative;overflow:hidden;color:#fff;text-align:center;padding:90px 20px 110px;background:linear-gradient(135deg,#12351f,#1f6f3a,#2f7d32,#12351f);background-size:300% 300%;animation:shift 14s ease infinite}
+@keyframes shift{50%{background-position:100% 50%}}
+.blob{position:absolute;border-radius:50%;background:rgba(255,255,255,.07);animation:float 9s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-34px) scale(1.08)}}
+.hero h1{position:relative;font-size:clamp(2rem,5vw,3.2rem);margin:14px auto 12px;max-width:760px;line-height:1.15}
+.hero p{position:relative;max-width:620px;margin:0 auto 26px;opacity:.9;font-size:1.1rem}
+.badge{position:relative;display:inline-block;background:var(--gold);color:var(--dark);font-weight:700;padding:6px 16px;border-radius:999px;animation:pulse 2.4s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 12px rgba(242,177,52,0)}0%{box-shadow:0 0 0 0 rgba(242,177,52,.6)}}
+.hero button{position:relative;background:var(--gold);color:var(--dark);font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:-52px;position:relative;z-index:2}
+.stat{background:#fff;border-radius:16px;padding:18px;text-align:center;box-shadow:0 8px 24px rgba(18,53,31,.12);transition:.3s}
+.stat:hover{transform:translateY(-6px)}.stat b{display:block;font-size:2rem;color:var(--g)}.stat span{color:var(--mute);font-size:.9rem}
+/* pipeline */
+.pipe{display:grid;grid-template-columns:1.1fr auto 1fr auto 1fr;gap:14px;align-items:center}
+.farms{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.farm{position:relative;padding:10px;text-align:center;border-radius:12px;background:var(--tint);font-weight:600;font-size:.9rem;transition:.3s;border:2px solid transparent;cursor:default}
+.farm.busy{animation:busy 1s infinite;border-color:var(--g2)}@keyframes busy{50%{background:#cfe8cc}}
+.farm.sent{background:var(--g);color:#fff;transform:scale(1.07);box-shadow:0 6px 16px rgba(47,125,50,.4)}
+.tip{position:absolute;bottom:115%;left:50%;transform:translateX(-50%) translateY(6px);background:var(--dark);color:#fff;padding:7px 10px;border-radius:8px;font-size:.78rem;font-weight:400;white-space:nowrap;opacity:0;pointer-events:none;transition:.2s;z-index:5}
+.farm:hover .tip{opacity:1;transform:translateX(-50%)}.farm:hover{transform:translateY(-3px)}
+.arrow{font-size:1.8rem;color:var(--g2);animation:nudge 1.2s infinite}@keyframes nudge{50%{transform:translateX(6px)}}
+.ring{width:150px;height:150px;border-radius:50%;margin:auto;display:grid;place-items:center;background:conic-gradient(var(--g) var(--p,0%),var(--tint) 0)}
+.ring div{width:118px;height:118px;border-radius:50%;background:#fff;display:grid;place-items:center;text-align:center;font-weight:700;line-height:1.3}
+.ring small{display:block;font-weight:400;color:var(--mute)}
+.model{text-align:center;background:linear-gradient(135deg,var(--gold),#f7c95e);border-radius:16px;padding:20px 10px}
+.model b{display:block;font-size:2rem;color:var(--dark)}
+.steps{display:flex;gap:10px;margin:22px 0 6px;flex-wrap:wrap}
+.steps li{list-style:none;flex:1;min-width:130px;padding:10px 12px;border-radius:12px;background:var(--tint);font-size:.9rem;color:var(--mute);transition:.3s}
+.steps li.on{background:var(--g);color:#fff;transform:translateY(-3px);box-shadow:0 6px 14px rgba(47,125,50,.35)}
+.prog{height:8px;background:var(--tint);border-radius:6px;overflow:hidden;margin:14px 0}.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--g),var(--g2));transition:width .3s}
+.log{max-height:110px;overflow:auto;font-size:.85rem;color:var(--mute);margin-top:10px}
+/* flip cards */
+.flips{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px}
+.flip{perspective:900px;height:190px;outline:0}
+.flip .in2{position:relative;width:100%;height:100%;transition:transform .7s;transform-style:preserve-3d}
+.flip:hover .in2,.flip:focus .in2{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:18px;padding:20px;backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;box-shadow:0 6px 20px rgba(18,53,31,.12)}
+.front{background:#fff}.front .ic{font-size:2.6rem}.front b{margin-top:8px}
+.back{transform:rotateY(180deg);background:linear-gradient(135deg,var(--dark),var(--g));color:#fff;font-size:.95rem}
+.hint{font-size:.8rem;color:var(--mute);margin-top:6px}
+.sdgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:22px}
+.sdg{position:relative;overflow:hidden;background:#fff;border-radius:16px;padding:20px;transition:.35s;box-shadow:0 4px 16px rgba(18,53,31,.08)}
+.sdg:before{content:"";position:absolute;left:0;top:0;height:100%;width:5px;background:var(--gold);transition:.35s}
+.sdg:hover{transform:translateY(-6px);box-shadow:0 14px 30px rgba(18,53,31,.18)}.sdg:hover:before{width:100%;opacity:.14}
+.sdg b{color:var(--g);font-size:1.3rem}
+/* predict + compare */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}label{font-size:.8rem;color:var(--mute);display:block}
+input{width:100%;padding:8px;border:1px solid #d5e0d2;border-radius:8px;font:inherit;transition:.2s}input:focus{outline:0;border-color:var(--g2);box-shadow:0 0 0 3px rgba(82,183,136,.25)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}.chip{background:var(--tint);color:var(--dark);box-shadow:none;padding:7px 14px;font-size:.85rem}.chip:hover{background:var(--g2);color:#fff}
+.res .row{margin:10px 0}.res .bar{height:12px;background:var(--tint);border-radius:7px;overflow:hidden;margin-top:4px}
+.res .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--g),var(--g2));transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:16px 0}
+.cmp div{background:var(--bg);border-radius:12px;padding:12px;transition:.3s}.cmp div:hover{transform:scale(1.05);background:var(--tint)}
+.cmp b{display:block;font-size:1.4rem;color:var(--g)}.cmp span{font-size:.8rem;color:var(--mute)}
+footer{text-align:center;color:var(--mute);padding:50px 20px 36px;font-size:.9rem}
+@media(max-width:760px){.pipe{grid-template-columns:1fr}.arrow{transform:rotate(90deg);text-align:center}.two{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="blob" style="width:220px;height:220px;left:-60px;top:30px"></div>
+  <div class="blob" style="width:140px;height:140px;right:8%;top:60px;animation-delay:2s"></div>
+  <div class="blob" style="width:300px;height:300px;right:-90px;bottom:-120px;animation-delay:4s"></div>
+  <span class="badge">SDG 2 &middot; Zero Hunger</span>
+  <h1>Federated Learning for Smart Agriculture Analytics</h1>
+  <p>Farms train one shared crop-recommendation model together. Raw data never leaves the farm.</p>
+  <button onclick="document.getElementById('live').scrollIntoView()">See it in action</button>
+</div>
+<section style="padding-top:0"><div class="stats reveal">
+  <div class="stat"><b data-to="8">0</b><span>Farms</span></div><div class="stat"><b data-to="4">0</b><span>Crops</span></div>
+  <div class="stat"><b data-to="7">0</b><span>Soil &amp; weather features</span></div><div class="stat"><b data-to="40">0</b><span>Training rounds</span></div>
+</div></section>
+
+<section id="live" class="reveal">
+  <h2>Live federated training</h2><p class="sub">Press start: 8 farm processes train on private data and send only weight updates. Hover a farm for details.</p>
+  <div class="card">
+    <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:18px">
+      <button id="startBtn">&#9654; Start training</button><span id="status" class="hint" style="font-size:.95rem">Ready.</span></div>
+    <div class="pipe">
+      <div class="farms" id="farms"></div><div class="arrow">&#10140;</div>
+      <div><div class="ring" id="ring"><div><span id="rnd">Round 0<small>of 40</small></span></div></div></div><div class="arrow">&#10140;</div>
+      <div class="model"><span>Global model accuracy</span><b id="acc">0.0%</b></div>
+    </div>
+    <ul class="steps" id="steps" style="padding:0"><li>1. Download model</li><li>2. Train locally</li><li>3. Upload update</li><li>4. Average (FedAvg)</li></ul>
+    <div class="prog"><i id="prog"></i></div>
+    <canvas id="liveChart" height="110"></canvas><div class="log" id="log"></div>
+  </div>
+</section>
+
+<section class="reveal">
+  <h2>How it works</h2><p class="sub">Hover (or tap) a card to flip it.</p>
+  <div class="flips">
+    <div class="flip" tabindex="0"><div class="in2"><div class="face front"><span class="ic">&#128229;</span><b>Download</b></div><div class="face back">Each farm fetches the current global model weights from the server.</div></div></div>
+    <div class="flip" tabindex="0"><div class="in2"><div class="face front"><span class="ic">&#127793;</span><b>Train locally</b></div><div class="face back">3 epochs of SGD on the farm's own soil and weather data. The data stays on the farm.</div></div></div>
+    <div class="flip" tabindex="0"><div class="in2"><div class="face front"><span class="ic">&#128274;</span><b>Share update</b></div><div class="face back">Only the weight change is sent, optionally clipped and noised for privacy.</div></div></div>
+    <div class="flip" tabindex="0"><div class="in2"><div class="face front"><span class="ic">&#129518;</span><b>Aggregate</b></div><div class="face back">The server takes a size-weighted average (FedAvg) and tests the new model.</div></div></div>
+  </div>
+  <div class="sdgs">
+    <div class="sdg"><b>2.3</b><p>Higher productivity and income for small-scale food producers.</p></div>
+    <div class="sdg"><b>2.4</b><p>Right crop for the right soil: less wasted fertilizer and water.</p></div>
+    <div class="sdg"><b>2.a</b><p>Privacy-preserving agri-technology farms can actually adopt.</p></div>
+  </div>
+</section>
+
+<section class="reveal">
+  <div class="two">
+    <div class="card"><h2 style="font-size:1.3rem">Crop recommendation</h2><p class="sub" style="margin-bottom:12px">Try a sample or enter your own values.</p>
+      <div class="chips" id="chips"></div><div class="fields" id="fields"></div>
+      <p><button id="predictBtn">Recommend crop</button></p></div>
+    <div class="card res" id="result"><p class="hint">Your recommendation will appear here.</p></div>
+  </div>
+</section>
+
+<section class="reveal">
+  <div class="card"><h2 style="font-size:1.3rem">Compare approaches</h2><p class="sub" style="margin-bottom:12px">Local-only vs centralized vs federated vs federated with privacy noise.</p>
+    <button id="simBtn">Run comparison</button><div class="cmp" id="stats"></div><canvas id="cmpChart" height="100"></canvas></div>
+</section>
+<footer>Federated Learning for Smart Agriculture &middot; SDG 2 Zero Hunger</footer>
+
+<script>
+const $=id=>document.getElementById(id), p1=v=>(v*100).toFixed(1)+"%";
+// scroll reveal + count-up
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");
+  e.target.querySelectorAll("[data-to]").forEach(c=>{const to=+c.dataset.to;let n=0;const t=setInterval(()=>{n++;c.textContent=n;if(n>=to)clearInterval(t)},900/to)});io.unobserve(e.target)}}),{threshold:.15});
+document.querySelectorAll(".reveal").forEach(e=>io.observe(e));
+function countTo(el,to){const from=parseFloat(el.textContent)||0,t0=performance.now();
+  (function f(t){const k=Math.min(1,(t-t0)/500);el.textContent=(from+(to-from)*k).toFixed(1)+"%";if(k<1)requestAnimationFrame(f)})(t0)}
+
+// farms
+$("farms").innerHTML=[1,2,3,4,5,6,7,8].map(i=>`<div class="farm" id="farm${i}">&#127806; Farm ${i}<span class="tip" id="tip${i}">Waiting to start</span></div>`).join("");
+const live=new Chart($("liveChart"),{type:"line",data:{labels:[],datasets:[{label:"Global model accuracy",data:[],borderColor:"#2f7d32",backgroundColor:"rgba(82,183,136,.18)",fill:true,tension:.3,pointRadius:0}]},options:{scales:{y:{min:0,max:1}},animation:false}});
+let started=false,lastLen=0;
+async function poll(){try{
+  const s=await (await fetch("/api/status")).json();
+  const running=!s.done&&(started||s.round>1||s.farmsReported>0);
+  $("ring").style.setProperty("--p",((s.history.length/s.totalRounds)*100)+"%");
+  $("rnd").innerHTML=`Round ${Math.min(s.round,s.totalRounds)}<small>of ${s.totalRounds}</small>`;
+  $("prog").style.width=(s.history.length/s.totalRounds*100)+"%";
+  for(let i=1;i<=8;i++){const f=$("farm"+i),info=s.farms[i];
+    f.className="farm"+(s.reported.includes(i)?" sent":running?" busy":"");
+    $("tip"+i).textContent=info?`Farm ${i}: ${info.n} samples, ${info.rounds} updates sent`:"Waiting to start"}
+  const act=s.done?4:!running?0:s.reported.length===0?2:s.reported.length<8?3:4;
+  [...$("steps").children].forEach((li,k)=>li.className=(s.done||k+1===act)?"on":"");
+  if(s.history.length!==lastLen){
+    if(s.history.length<lastLen){$("log").innerHTML=""}
+    live.data.labels=s.history.map(h=>h.round);live.data.datasets[0].data=s.history.map(h=>h.accuracy);live.update();
+    s.history.slice(lastLen>s.history.length?0:lastLen).forEach(h=>{$("log").insertAdjacentHTML("afterbegin",`<div>Round ${h.round}: accuracy ${p1(h.accuracy)}</div>`)});
+    countTo($("acc"),(s.history.at(-1)?.accuracy||0)*100);lastLen=s.history.length}
+  $("status").textContent=s.done?`Done. Final accuracy ${p1(s.history.at(-1).accuracy)}`:running?`Round ${s.round}/${s.totalRounds}: ${s.farmsReported}/${s.farmsExpected} farms have sent updates`:"Ready.";
+  $("startBtn").disabled=running;$("startBtn").innerHTML=running?"Training...":s.done?"&#8635; Train again":"&#9654; Start training";
+}catch(e){}}
+setInterval(poll,300);poll();
+$("startBtn").onclick=async()=>{started=true;lastLen=0;await fetch("/api/start",{method:"POST"})};
+
+// predict
+const FIELDS=[["N",80],["P",45],["K",40],["Temperature (C)",26],["Humidity (%)",82],["pH",6.3],["Rainfall (mm)",230]];
+const SAMPLES={"Rice":[80,45,40,26,82,6.3,230],"Wheat":[100,50,40,18,55,6.8,80],"Maize":[90,55,25,24,65,6.2,100],"Sugarcane":[110,35,60,30,72,7.0,150]};
+const EMO={Rice:"&#127806;",Wheat:"&#127806;",Maize:"&#127805;",Sugarcane:"&#127883;"};
+$("fields").innerHTML=FIELDS.map(([n,v],i)=>`<div><label>${n}</label><input id="f${i}" type="number" step="any" value="${v}"></div>`).join("");
+$("chips").innerHTML=Object.keys(SAMPLES).map(k=>`<button class="chip" data-k="${k}">${k} sample</button>`).join("");
+document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{SAMPLES[b.dataset.k].forEach((v,i)=>$("f"+i).value=v);$("predictBtn").click()});
+$("predictBtn").onclick=async()=>{
+  const features=FIELDS.map((_,i)=>parseFloat($("f"+i).value));
+  const r=await fetch("/api/predict",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({features})}),d=await r.json();
+  if(!r.ok){$("result").textContent=d.error;return}
+  $("result").innerHTML=`<h3 style="margin:0 0 6px">${EMO[d.recommended]} Recommended: ${d.recommended}</h3>`+
+    d.ranking.map(x=>`<div class="row">${x.crop} <b>${p1(x.probability)}</b><div class="bar"><i data-w="${x.probability*100}"></i></div></div>`).join("")+
+    (d.trainedRounds===0?'<p class="hint">Model not trained yet. Start training first.</p>':"");
+  requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll(".bar i").forEach(i=>i.style.width=i.dataset.w+"%")))};
+
+// compare
+let cmp;$("simBtn").onclick=async()=>{$("simBtn").disabled=true;$("simBtn").textContent="Running...";
+  const r=await (await fetch("/api/simulate",{method:"POST"})).json();
+  $("stats").innerHTML=[["Local-only (mean)",r.localOnlyMean],["Local-only (worst)",r.localOnlyWorst],["FedAvg",r.fedavg],["FedAvg + DP",r.fedavgDP],["Centralized",r.centralized]].map(([n,v])=>`<div><b>${p1(v)}</b><span>${n}</span></div>`).join("");
+  if(cmp)cmp.destroy();
+  cmp=new Chart($("cmpChart"),{type:"line",data:{labels:r.fedavgHistory.map((_,i)=>i+1),datasets:[
+    {label:"FedAvg",data:r.fedavgHistory,borderColor:"#2f7d32",tension:.25,pointRadius:0},{label:"FedAvg + DP",data:r.dpHistory,borderColor:"#e08a00",tension:.25,pointRadius:0},
+    {label:"Centralized",data:r.fedavgHistory.map(()=>r.centralized),borderColor:"#1565c0",borderDash:[6,4],pointRadius:0},
+    {label:"Local-only (mean)",data:r.fedavgHistory.map(()=>r.localOnlyMean),borderColor:"#c62828",borderDash:[2,3],pointRadius:0}]},
+    options:{scales:{y:{min:.5,max:1},x:{title:{display:true,text:"Communication round"}}}}});
+  $("simBtn").disabled=false;$("simBtn").textContent="Run comparison"};
+</script>
+</body>
+</html>

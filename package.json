@@ -1,0 +1,14 @@
+{
+  "name": "fl-smart-agriculture",
+  "version": "1.0.0",
+  "description": "Federated Learning for Smart Agriculture Analytics (SDG 2: Zero Hunger) - Node.js + Express",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "simulate": "node scripts/simulate.js",
+    "demo": "node scripts/demo.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
